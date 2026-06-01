@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices guidés · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="../index.html">Accueil</a> › Exercices</div>
+    <h1>Exercices résolus pas à pas</h1>
+    <p class="lead muted">Tous les exercices et TD du cours. On ne donne <strong>jamais</strong> juste la réponse : on explique le raisonnement, la méthode et le pourquoi de chaque étape.</p>
+  </div>
+
+  <section id="apprendre" class="section" style="padding-top:10px">
+    <h2>🧭 Apprendre à résoudre</h2>
+    <p class="muted">Avant de calculer : reconnaître le type d'exercice déclenche la bonne méthode.</p>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card"><h3>1️⃣ Lire l'énoncé : quel type de variable ?</h3><p>Mots → <strong>qualitatif</strong> (tuyaux/secteurs). Valeurs entières comptées → <strong>discret</strong> (Ch.2). Intervalles / beaucoup de valeurs → <strong>continu</strong> (Ch.3). Deux caractères → <strong>2D</strong> (Ch.4).</p></div>
+      <div class="card"><h3>2️⃣ Choisir les bons outils</h3><p>Discret : tableau $n_i,f_i,N_i,F_i$ + bâtons + $F_X$. Continu : classes (Sturge/Yule), histogramme, mode/médiane par formule. 2D : marginales → Cov → $\rho$ → régression.</p></div>
+      <div class="card"><h3>3️⃣ Éviter les pièges classiques</h3><p>Oublier $-\bar{x}^2$ dans la variance · confondre variable et modalité · oublier de justifier la régression par $|\rho|\ge0{,}7$ · centre de classe mal calculé.</p></div>
+      <div class="card"><h3>4️⃣ Vérifier</h3><p>$\sum f_i = 1$ ? Dernier $F_i=1$ ? $M_e$ entre min et max ? Ordre de grandeur de $\bar{x}$ cohérent ? $|\rho|\le1$ ?</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <h2>Banque d'exercices</h2>
+      <div id="filters" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+    <div id="exList" style="margin-top:20px"></div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/calculators/stats.js"></script>
+<script src="../js/charts/charts.js"></script>
+<script src="../data/exercices.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+
+  const diffBadge = d => ({facile:'badge-facile',moyen:'badge-moyen',difficile:'badge-difficile',examen:'badge-examen'}[d]);
+  const diffLabel = d => ({facile:'Facile',moyen:'Moyen',difficile:'Difficile',examen:'Type Examen'}[d]);
+
+  let filter = 'tous';
+  const filters = ['tous','facile','moyen','examen','ch1','ch2','ch3','ch4'];
+  const fLabel = {tous:'Tous',facile:'Facile',moyen:'Moyen',examen:'Examen',ch1:'Ch.1',ch2:'Ch.2',ch3:'Ch.3',ch4:'Ch.4'};
+
+  function renderFilters(){
+    setHTML('filters', filters.map(f=>`<button class="btn btn-sm ${filter===f?'btn-primary':'btn-ghost'}" data-f="${f}">${fLabel[f]}</button>`).join(''));
+    document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;renderFilters();renderList();}));
+  }
+
+  function tableFor(ex){
+    // Construit un tableau de résultats selon le type de données fourni
+    if (ex.raw || ex.serie) {
+      const serie = ex.serie || Stats.fromRaw(ex.raw);
+      const R = Stats.discrete(serie);
+      const head='<tr><th>$x_i$</th>'+R.rows.map(r=>`<td>${r.x}</td>`).join('')+'<th>Tot.</th></tr>';
+      const rn='<tr><th>$n_i$</th>'+R.rows.map(r=>`<td>${r.n}</td>`).join('')+`<td><b>${R.N}</b></td></tr>`;
+      const rf='<tr><th>$f_i$</th>'+R.rows.map(r=>`<td>${r.f}</td>`).join('')+'<td><b>1</b></td></tr>';
+      const rN='<tr><th>$N_i$</th>'+R.rows.map(r=>`<td>${r.N}</td>`).join('')+'<td>—</td></tr>';
+      const rF='<tr><th>$F_i$</th>'+R.rows.map(r=>`<td>${r.F}</td>`).join('')+'<td>—</td></tr>';
+      return `<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${rn+rf+rN+rF}</tbody></table></div>
+        <p class="muted" style="font-size:.88rem">Moyenne ${R.mean} · Médiane ${R.mediane} · Mode ${R.mode.join(', ')} · Variance ${R.variance} · σ ${R.ecartType}</p>`;
+    }
+    if (ex.classes) {
+      const R = Stats.continue(ex.classes);
+      const head='<tr><th>Classe</th><th>$c_i$</th><th>$n_i$</th><th>$f_i$</th><th>$N_i$</th><th>$F_i$</th></tr>';
+      const body=R.rows.map((r,i)=>`<tr${i===R.modaleIndex?' style="background:var(--primary-soft)"':''}><th>[${r.l0};${r.l1}[</th><td>${Stats.round(r.centre,3)}</td><td>${r.n}</td><td>${r.f}</td><td>${r.N}</td><td>${r.F}</td></tr>`).join('');
+      return `<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+        <p class="muted" style="font-size:.88rem">Moyenne ${R.mean} · Mode ${R.mode} · Médiane ${R.mediane} · σ ${R.ecartType}</p>`;
+    }
+    if (ex.twoD) {
+      const R = Stats.twoDim(ex.twoD.cx, ex.twoD.cy, ex.twoD.nij);
+      return `<p class="muted" style="font-size:.88rem">$\\bar{x}=${R.xbar}$ · $\\bar{y}=${R.ybar}$ · Cov $=${R.cov}$ · $\\rho=${R.rho}$ · $a=${R.a}$, $b=${R.b}$ · ${R.accept?'ajustement accepté':'ajustement refusé'}.</p>`;
+    }
+    return '';
+  }
+
+  function renderList(){
+    const list = EXERCICES.filter(ex => filter==='tous' || ex.diff===filter || ('ch'+ex.ch)===filter);
+    setHTML('exList', list.map(ex=>{
+      const fav = Store.isFav(ex.id);
+      const steps = ex.etapes.map(s=>`<div class="step"><h4>${s.t}</h4><div>${s.h}</div><div class="why">↳ ${s.why}</div></div>`).join('');
+      return `<div class="card" id="${ex.id}" style="margin-bottom:22px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div>
+            <span class="badge ${diffBadge(ex.diff)}">${diffLabel(ex.diff)}</span>
+            <span class="badge badge-soft">${ex.chLabel}</span>
+            <h3 style="margin-top:8px">${ex.titre}</h3>
+          </div>
+          <button class="fav-star ${fav?'on':''}" data-fav="${ex.id}" title="Favori">★</button>
+        </div>
+        <div class="callout callout-exemple" style="margin-top:10px"><h4>📋 Énoncé</h4><p>${ex.enonce}</p></div>
+        <details class="reveal"><summary>🧭 Comment reconnaître la méthode</summary><div class="callout callout-astuce" style="margin-top:8px"><p>${ex.methode}</p></div></details>
+        <details class="reveal" open><summary>🪜 Résolution étape par étape</summary>
+          <div class="steps" style="margin-top:10px">${steps}</div>
+          ${tableFor(ex)}
+          <div class="callout callout-def" style="margin-top:12px"><h4>✅ Résultat</h4><p>${ex.resultat}</p></div>
+        </details>
+      </div>`;
+    }).join(''));
+    document.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{const on=Store.toggleFav(b.dataset.fav);b.classList.toggle('on',on);}));
+    if (typeof renderMathInElement==='function') renderMathInElement(document.getElementById('exList'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  }
+
+  renderFilters(); renderList();
+  if (location.hash) { const el=document.querySelector(location.hash); if(el) el.scrollIntoView(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM & Mode examen · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="../index.html">Accueil</a> › QCM</div>
+    <h1>QCM & Mode examen</h1>
+    <p class="lead muted">Plus de 80 questions tirées du cours. Entraîne-toi par chapitre, ou lance une simulation d'examen chronométrée.</p>
+  </div>
+
+  <section id="picker" class="section" style="padding-top:6px">
+    <h2>Choisis ton entraînement</h2>
+    <div class="grid grid-3" style="margin-top:18px" id="chapCards"></div>
+    <div class="card" style="margin-top:22px;border:2px dashed var(--primary)">
+      <h3>🎯 Mode examen</h3>
+      <p class="muted">20 questions mélangées des 4 chapitres, chrono de 15 min, correction à la fin.</p>
+      <button class="btn btn-primary" style="margin-top:10px" id="examBtn">Lancer la simulation d'examen</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="section" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h2 id="quizTitle"></h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="badge badge-soft" id="timer">⏱️ 00:00</span>
+        <span class="badge badge-examen" id="counter">1 / 20</span>
+        <button class="btn btn-sm btn-ghost" id="quitBtn">Quitter</button>
+      </div>
+    </div>
+    <div class="progress" style="margin:14px 0"><span id="quizProg" style="width:0%"></span></div>
+    <div class="card" id="qCard"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:18px">
+      <button class="btn btn-ghost" id="prevBtn">← Précédent</button>
+      <button class="btn btn-primary" id="nextBtn">Suivant →</button>
+    </div>
+  </section>
+
+  <section id="results" class="section" style="display:none">
+    <div class="card center" style="padding:34px">
+      <div class="ring" id="scoreRing" style="margin:0 auto 16px;position:relative"><b id="scorePct">0%</b></div>
+      <h2 id="scoreTitle"></h2>
+      <p class="muted" id="scoreMsg"></p>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="reviewBtn">Voir la correction détaillée</button>
+        <button class="btn btn-ghost" id="retryBtn">Recommencer</button>
+      </div>
+    </div>
+    <div id="review" style="margin-top:24px"></div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../data/qcm.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+
+  const META = { ch1:['Ch.1 Généralités','var(--c1)'], ch2:['Ch.2 Variable discrète','var(--c2)'], ch3:['Ch.3 Variable continue','var(--c3)'], ch4:['Ch.4 Deux dimensions','var(--c4)'] };
+  const renderMath = el => { if (typeof renderMathInElement==='function') renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); };
+
+  function chapCards(){
+    setHTML('chapCards', Object.keys(META).map(k=>{
+      const [t,c]=META[k]; const past=Store.getQcm(k);
+      return `<div class="card card-hover">
+        <h3 style="color:${c}">${t}</h3>
+        <p class="muted">${QCM[k].length} questions</p>
+        ${past?`<p style="font-size:.85rem">Dernier score : <strong>${past.pct}%</strong></p>`:''}
+        <button class="btn btn-sm btn-primary" style="margin-top:8px" data-ch="${k}">Commencer</button>
+      </div>`;
+    }).join(''));
+    document.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.ch)));
+  }
+  chapCards();
+
+  let Q=[], cur=0, answers=[], mode='', timer=null, secs=0, limit=0;
+
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  function start(ch){
+    mode=ch; Q=QCM[ch].slice(); answers=Array(Q.length).fill(null); cur=0; limit=0;
+    document.getElementById('quizTitle').textContent=META[ch][0];
+    show();
+  }
+  document.getElementById('examBtn').addEventListener('click',()=>{
+    mode='exam';
+    const pool=[...QCM.ch1,...QCM.ch2,...QCM.ch3,...QCM.ch4];
+    Q=shuffle(pool).slice(0,20); answers=Array(Q.length).fill(null); cur=0; limit=15*60;
+    document.getElementById('quizTitle').textContent='🎯 Simulation d\'examen';
+    show();
+  });
+
+  function show(){
+    document.getElementById('picker').style.display='none';
+    document.getElementById('results').style.display='none';
+    document.getElementById('quiz').style.display='block';
+    secs=0; clearInterval(timer);
+    timer=setInterval(()=>{ secs++; const t=limit?limit-secs:secs; if(limit&&t<=0){clearInterval(timer);finish();return;}
+      const m=String(Math.floor(Math.abs(t)/60)).padStart(2,'0'), s=String(Math.abs(t)%60).padStart(2,'0');
+      document.getElementById('timer').textContent=(limit?'⏱️ ':'⏱️ ')+m+':'+s;
+    },1000);
+    renderQ();
+  }
+
+  function renderQ(){
+    const q=Q[cur];
+    document.getElementById('counter').textContent=`${cur+1} / ${Q.length}`;
+    document.getElementById('quizProg').style.width=((cur)/Q.length*100)+'%';
+    setHTML('qCard', `<h3 style="margin-bottom:14px">${q.q}</h3>` + q.o.map((o,i)=>
+      `<label class="qopt ${answers[cur]===i?'sel':''}" data-i="${i}"><input type="radio" name="opt" ${answers[cur]===i?'checked':''}>${o}</label>`).join(''));
+    renderMath(document.getElementById('qCard'));
+    document.querySelectorAll('#qCard .qopt').forEach(l=>l.addEventListener('click',()=>{answers[cur]=+l.dataset.i;renderQ();}));
+    document.getElementById('prevBtn').style.visibility=cur>0?'visible':'hidden';
+    document.getElementById('nextBtn').textContent = cur===Q.length-1?'Terminer ✓':'Suivant →';
+  }
+  document.getElementById('nextBtn').addEventListener('click',()=>{ if(cur<Q.length-1){cur++;renderQ();} else finish(); });
+  document.getElementById('prevBtn').addEventListener('click',()=>{ if(cur>0){cur--;renderQ();} });
+  document.getElementById('quitBtn').addEventListener('click',()=>{ clearInterval(timer); reset(); });
+
+  function finish(){
+    clearInterval(timer);
+    let score=Q.reduce((s,q,i)=>s+(answers[i]===q.c?1:0),0);
+    const pct=Math.round(score/Q.length*100);
+    if(mode!=='exam') Store.saveQcm(mode,score,Q.length); else Store.bump();
+    document.getElementById('quiz').style.display='none';
+    document.getElementById('results').style.display='block';
+    document.getElementById('scoreRing').style.setProperty('--val',pct);
+    document.getElementById('scorePct').textContent=pct+'%';
+    document.getElementById('scoreTitle').textContent=`${score} / ${Q.length} bonnes réponses`;
+    document.getElementById('scoreMsg').textContent = pct>=80?'Excellent ! Tu maîtrises 🎉':pct>=50?'Pas mal, révise les points ratés.':'Reprends le cours puis réessaie 💪';
+    setHTML('review', Q.map((q,i)=>{
+      const ok=answers[i]===q.c;
+      const opts=q.o.map((o,j)=>`<label class="qopt ${j===q.c?'correct':(answers[i]===j?'wrong':'')}">${o}</label>`).join('');
+      return `<div class="card" style="margin-bottom:14px"><div style="display:flex;gap:8px"><span class="badge ${ok?'badge-facile':'badge-difficile'}">${ok?'✓':'✗'}</span><h4>${q.q}</h4></div>${opts}<div class="callout callout-def" style="margin-top:8px"><p>💡 ${q.e}</p></div></div>`;
+    }).join(''));
+    document.getElementById('review').style.display='none';
+    renderMath(document.getElementById('results'));
+  }
+  document.getElementById('reviewBtn').addEventListener('click',()=>{ const r=document.getElementById('review'); r.style.display=r.style.display==='none'?'block':'none'; });
+  document.getElementById('retryBtn').addEventListener('click',reset);
+
+  function reset(){
+    clearInterval(timer);
+    document.getElementById('quiz').style.display='none';
+    document.getElementById('results').style.display='none';
+    document.getElementById('picker').style.display='block';
+    chapCards();
+  }
+
+  // Lien direct depuis chapitre (#ch2 etc.)
+  if (location.hash && META[location.hash.slice(1)]) start(location.hash.slice(1));
+</script>
+</body>
+</html>

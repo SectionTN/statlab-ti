@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab de visualisation · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="../index.html">Accueil</a> › Lab</div>
+    <h1>🧪 Lab de visualisation</h1>
+    <p class="lead muted">Entre tes propres données, vois le tableau, les paramètres et les graphiques se calculer en direct. Idéal pour vérifier un exercice ou expérimenter.</p>
+  </div>
+
+  <div class="nav-links" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+    <button class="btn btn-sm btn-primary" data-tab="discret">Variable discrète</button>
+    <button class="btn btn-sm btn-ghost" data-tab="continu">Variable continue</button>
+    <button class="btn btn-sm btn-ghost" data-tab="deux">Deux dimensions</button>
+  </div>
+
+  <!-- DISCRET -->
+  <section id="tab-discret" class="lab-tab">
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Données (valeurs brutes)</h3>
+        <p class="muted" style="font-size:.85rem">Saisis des nombres séparés par des espaces ou virgules.</p>
+        <div class="control"><textarea id="dRaw" rows="3">7 13 8 10 9 12 10 8 9 10 6 14 7 15 9 11 12 11 12 5 14 11 8 10</textarea></div>
+        <button class="btn btn-primary btn-sm" id="dGo">Calculer</button>
+      </div>
+      <div class="card"><h3>Paramètres</h3><div id="dParams" class="grid grid-2"></div></div>
+    </div>
+    <div id="dTable" style="margin-top:18px"></div>
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card"><h3>Diagramme en bâtons</h3><canvas class="viz" id="dBar"></canvas></div>
+      <div class="card"><h3>Courbe cumulative</h3><canvas class="viz" id="dCum"></canvas></div>
+    </div>
+  </section>
+
+  <!-- CONTINU -->
+  <section id="tab-continu" class="lab-tab" style="display:none">
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Classes & effectifs</h3>
+        <p class="muted" style="font-size:.85rem">Une classe par ligne : <code>borneInf borneSup effectif</code></p>
+        <div class="control"><textarea id="cRaw" rows="6">25 30 60
+30 35 40
+35 40 50
+40 45 30
+45 50 20</textarea></div>
+        <button class="btn btn-primary btn-sm" id="cGo">Calculer</button>
+      </div>
+      <div class="card"><h3>Paramètres</h3><div id="cParams" class="grid grid-2"></div></div>
+    </div>
+    <div id="cTable" style="margin-top:18px"></div>
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card"><h3>Histogramme</h3><canvas class="viz" id="cHist"></canvas></div>
+      <div class="card"><h3>Polygone cumulatif</h3><canvas class="viz" id="cPoly"></canvas></div>
+    </div>
+  </section>
+
+  <!-- DEUX DIMENSIONS -->
+  <section id="tab-deux" class="lab-tab" style="display:none">
+    <div class="card">
+      <h3>Tableau de contingence</h3>
+      <p class="muted" style="font-size:.85rem">Centres X (lignes), centres Y (colonnes), puis la matrice des effectifs ligne par ligne.</p>
+      <div class="grid grid-2">
+        <div class="control"><label>Centres X (lignes)</label><input type="text" id="zCx" value="155 165 175 185"></div>
+        <div class="control"><label>Centres Y (colonnes)</label><input type="text" id="zCy" value="50 60 72.5"></div>
+      </div>
+      <div class="control"><label>Matrice des effectifs (une ligne par valeur de X)</label><textarea id="zN" rows="4">1 2 0
+2 3 3
+0 2 3
+0 1 3</textarea></div>
+      <button class="btn btn-primary btn-sm" id="zGo">Calculer</button>
+    </div>
+    <div id="zParams" class="grid grid-4" style="margin-top:18px"></div>
+    <div class="card" style="margin-top:18px"><h3>Nuage de points + droite de régression</h3><canvas class="viz" id="zScatter"></canvas><p id="zVerdict" class="muted" style="margin-top:10px"></p></div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/calculators/stats.js"></script>
+<script src="../js/charts/charts.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+  const renderMath = el => { if (typeof renderMathInElement==='function') renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); };
+  const parseNums = s => s.split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(x=>!isNaN(x));
+  const kpi = (lab,val) => `<div class="card center"><small class="muted">${lab}</small><div style="font-size:1.4rem;font-weight:800;color:var(--primary)">${val}</div></div>`;
+
+  // Tabs
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.remove('btn-primary');x.classList.add('btn-ghost');});
+    b.classList.add('btn-primary'); b.classList.remove('btn-ghost');
+    document.querySelectorAll('.lab-tab').forEach(t=>t.style.display='none');
+    document.getElementById('tab-'+b.dataset.tab).style.display='block';
+    setTimeout(()=>{ if(b.dataset.tab==='discret')dGo(); if(b.dataset.tab==='continu')cGo(); if(b.dataset.tab==='deux')zGo(); },10);
+  }));
+
+  // ---- DISCRET ----
+  let dSerie=[], dR=null;
+  function dGo(){
+    const vals=parseNums(document.getElementById('dRaw').value); if(!vals.length)return;
+    dSerie=Stats.fromRaw(vals); dR=Stats.discrete(dSerie);
+    setHTML('dParams', kpi('N',dR.N)+kpi('Moyenne',dR.mean)+kpi('Médiane',dR.mediane)+kpi('Mode',dR.mode.join(', '))+kpi('Variance',dR.variance)+kpi('Écart-type',dR.ecartType));
+    const head='<tr><th>$x_i$</th>'+dR.rows.map(r=>`<td>${r.x}</td>`).join('')+'<th>Tot.</th></tr>';
+    const rn='<tr><th>$n_i$</th>'+dR.rows.map(r=>`<td>${r.n}</td>`).join('')+`<td><b>${dR.N}</b></td></tr>`;
+    const rf='<tr><th>$f_i$</th>'+dR.rows.map(r=>`<td>${r.f}</td>`).join('')+'<td><b>1</b></td></tr>';
+    const rN='<tr><th>$N_i$</th>'+dR.rows.map(r=>`<td>${r.N}</td>`).join('')+'<td>—</td></tr>';
+    const rF='<tr><th>$F_i$</th>'+dR.rows.map(r=>`<td>${r.F}</td>`).join('')+'<td>—</td></tr>';
+    setHTML('dTable',`<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${rn+rf+rN+rF}</tbody></table></div>`);
+    renderMath(document.getElementById('tab-discret'));
+    dDraw();
+  }
+  function dDraw(){ if(!dR)return;
+    Charts.bars(document.getElementById('dBar'), dSerie.map(d=>({label:d.x,value:d.n})), {thin:true,color:'var(--c2)'});
+    const xmin=dSerie[0].x, xmax=dSerie[dSerie.length-1].x;
+    Charts.cumulative(document.getElementById('dCum'), dR.rows.map(r=>({x:r.x,F:r.F})), {mode:'step',xmin:xmin-0.5,xmax:xmax+0.5,max:1,color:'var(--c2)'});
+  }
+  document.getElementById('dGo').addEventListener('click',dGo);
+
+  // ---- CONTINU ----
+  let cClasses=[], cR=null;
+  function cGo(){
+    const lines=document.getElementById('cRaw').value.trim().split('\n');
+    cClasses=lines.map(l=>{const p=parseNums(l);return p.length>=3?{l0:p[0],l1:p[1],n:p[2]}:null;}).filter(Boolean);
+    if(!cClasses.length)return; cR=Stats.continue(cClasses);
+    setHTML('cParams', kpi('N',cR.N)+kpi('Moyenne',cR.mean)+kpi('Mode',cR.mode)+kpi('Médiane',cR.mediane)+kpi('Variance',cR.variance)+kpi('Écart-type',cR.ecartType));
+    const head='<tr><th>Classe</th><th>$c_i$</th><th>$n_i$</th><th>$f_i$</th><th>$N_i$</th><th>$F_i$</th></tr>';
+    const body=cR.rows.map((r,i)=>`<tr${i===cR.modaleIndex?' style="background:var(--primary-soft)"':''}><th>[${r.l0};${r.l1}[</th><td>${Stats.round(r.centre,3)}</td><td>${r.n}</td><td>${r.f}</td><td>${r.N}</td><td>${r.F}</td></tr>`).join('');
+    setHTML('cTable',`<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${body}</tbody></table></div>`);
+    renderMath(document.getElementById('tab-continu'));
+    cDraw();
+  }
+  function cDraw(){ if(!cR)return;
+    Charts.histogram(document.getElementById('cHist'), cClasses, {color:'var(--c3)'});
+    Charts.cumulative(document.getElementById('cPoly'), cR.rows.map(r=>({x:r.l1,F:r.N})), {mode:'polygon',xmin:cClasses[0].l0,xmax:cClasses[cClasses.length-1].l1,max:cR.N,color:'var(--c3)',median:cR.mediane});
+  }
+  document.getElementById('cGo').addEventListener('click',cGo);
+
+  // ---- 2D ----
+  let zR=null, zPts=[];
+  function zGo(){
+    const cx=parseNums(document.getElementById('zCx').value), cy=parseNums(document.getElementById('zCy').value);
+    const nij=document.getElementById('zN').value.trim().split('\n').map(l=>parseNums(l));
+    if(!cx.length||!cy.length||nij.length!==cx.length)return;
+    zR=Stats.twoDim(cx,cy,nij);
+    setHTML('zParams', kpi('$\\bar{x}$',zR.xbar)+kpi('$\\bar{y}$',zR.ybar)+kpi('Cov',zR.cov)+kpi('$\\rho$',zR.rho));
+    setHTML('zVerdict', `Droite : $Y=${zR.a}X${zR.b<0?'':'+'}${zR.b}$ — $|\\rho|=${Math.abs(zR.rho)}$ → ajustement <strong>${zR.accept?'accepté':'refusé'}</strong> (seuil 0,7).`);
+    renderMath(document.getElementById('tab-deux'));
+    zPts=[]; nij.forEach((row,i)=>row.forEach((v,j)=>{ if(v>0) zPts.push({x:cx[i],y:cy[j]}); }));
+    zDraw();
+  }
+  function zDraw(){ if(!zR)return; Charts.scatter(document.getElementById('zScatter'), zPts, {line:{a:zR.a,b:zR.b}, xlabel:'X', ylabel:'Y'}); }
+  document.getElementById('zGo').addEventListener('click',zGo);
+
+  window.addEventListener('resize',()=>{ dDraw(); if(document.getElementById('tab-continu').style.display!=='none')cDraw(); if(document.getElementById('tab-deux').style.display!=='none')zDraw(); });
+  dGo();
+</script>
+</body>
+</html>

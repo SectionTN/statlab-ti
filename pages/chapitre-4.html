@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 4 — Variable à deux dimensions · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<div class="container chapter-layout" style="margin-top:24px">
+  <aside class="toc">
+    <strong style="display:block;margin-bottom:8px">Sommaire</strong>
+    <a href="#intro">Étudier deux variables</a>
+    <a href="#contingence">Tableau de contingence</a>
+    <a href="#marginales">Lois marginales</a>
+    <a href="#nuage">Nuage de points</a>
+    <a href="#cov">Covariance</a>
+    <a href="#corr">Corrélation</a>
+    <a href="#reg">Droite de régression</a>
+    <a href="#exam">Examen</a>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> › Chapitre 4</div>
+      <h1>Étude d'une variable à deux dimensions</h1>
+      <p class="lead muted">Et si on observait <strong>deux caractères</strong> sur le même individu (l'âge ET le salaire) ? On cherche alors s'ils sont <strong>liés</strong>, et à quel point.</p>
+    </div>
+
+    <section id="intro">
+      <p>On considère un couple $(X,Y) : \Omega \to \mathbb{R}^2$, $\omega \mapsto (X(\omega), Y(\omega))$. $Z=(X,Y)$ est une variable statistique à deux dimensions, avec $\text{Card}(\Omega)=N$.</p>
+      <div class="callout callout-intu"><h4>💡 La question centrale</h4><p>« Quand $X$ augmente, est-ce que $Y$ augmente aussi ? » Les outils du chapitre — covariance, corrélation, régression — répondent à ça avec des nombres.</p></div>
+    </section>
+
+    <section id="contingence">
+      <h2>Le tableau de contingence (double entrée)</h2>
+      <p class="muted">Chaque case $n_{ij}$ = nombre d'individus avec $X=x_i$ ET $Y=y_j$. Exemple : $X$ = salaire, $Y$ = âge ($N=20$).</p>
+      <div id="contTable"></div>
+      <div class="formula-card" style="margin-top:14px"><div class="fc-formula">$f_{ij}=\dfrac{n_{ij}}{N}, \qquad N=\sum_{i=1}^{k}\sum_{j=1}^{l} n_{ij}$</div></div>
+    </section>
+
+    <section id="marginales">
+      <h2>Les lois marginales</h2>
+      <p class="muted">En sommant sur les lignes / colonnes, on retrouve deux variables simples (comme aux Ch.2/3).</p>
+      <div class="grid grid-2">
+        <div class="formula-card"><div class="fc-head">Marginale de X</div><div class="fc-formula">$\bar{x}=\sum f_{i\cdot} c_i,\quad \text{Var}(X)=\sum f_{i\cdot} c_i^2 - \bar{x}^2$</div></div>
+        <div class="formula-card"><div class="fc-head">Marginale de Y</div><div class="fc-formula">$\bar{y}=\sum f_{\cdot j} c_j,\quad \text{Var}(Y)=\sum f_{\cdot j} c_j^2 - \bar{y}^2$</div></div>
+      </div>
+      <div id="margOut" class="grid grid-4" style="margin-top:14px"></div>
+    </section>
+
+    <section id="nuage">
+      <h2>Le nuage de points</h2>
+      <p class="muted">Chaque couple $(c_i, c_j)$ devient un point. La forme du nuage suggère (ou non) une relation linéaire.</p>
+      <div class="card"><canvas class="viz" id="cvScatter"></canvas></div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="cov">
+      <h2>La covariance</h2>
+      <div class="callout callout-def"><h4>📘 Définition</h4><p>La covariance mesure la variabilité conjointe de $X$ et $Y$ (varient-elles dans le même sens ?).</p></div>
+      <div class="formula-card"><div class="fc-formula">$\text{Cov}(X,Y)=\overline{XY}-\bar{x}\,\bar{y}=\dfrac{1}{N}\sum_i\sum_j n_{ij}\,c_i\,c_j - \bar{x}\,\bar{y}$</div></div>
+      <p id="covOut" class="callout callout-exemple"></p>
+    </section>
+
+    <section id="corr">
+      <h2>Le coefficient de corrélation $\rho_{XY}$</h2>
+      <div class="formula-card"><div class="fc-formula">$\rho_{XY}=\dfrac{\text{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}, \qquad |\rho_{XY}| \le 1$</div></div>
+      <div class="grid grid-2" style="margin:14px 0">
+        <div class="callout callout-intu"><h4>💡 Lecture</h4><p>$|\rho|$ proche de <strong>1</strong> → forte liaison linéaire. Proche de <strong>0</strong> → pas de liaison linéaire.</p></div>
+        <div class="callout callout-astuce"><h4>🎯 Le seuil du cours</h4><p>$|\rho_{XY}| \ge 0{,}7$ → ajustement linéaire <strong>accepté</strong>. $< 0{,}7$ → <strong>refusé</strong>.</p></div>
+      </div>
+      <p id="corrOut" class="callout callout-exemple"></p>
+    </section>
+
+    <section id="reg">
+      <h2>La droite de régression (moindres carrés)</h2>
+      <p>On cherche la droite $Y = aX + b$ la plus proche de tous les points (somme des écarts au carré minimale).</p>
+      <div class="formula-card"><div class="fc-formula">$a=\dfrac{\text{Cov}(X,Y)}{\text{Var}(X)}, \qquad b=\bar{y}-a\,\bar{x}$</div></div>
+      <p id="regOut" class="callout callout-exemple"></p>
+      <div class="callout callout-piege"><h4>⚠️ Toujours justifier avant de tracer</h4><p>On vérifie $|\rho|\ge 0{,}7$ <strong>d'abord</strong>. Si la liaison est trop faible, la droite n'a pas de sens — on la refuse (comme dans cet exemple où $\rho\approx0{,}5$).</p></div>
+    </section>
+
+    <section id="exam">
+      <h2>🎓 Examen</h2>
+      <div class="card"><p class="muted">Tableau de contingence (à compléter) → 1) compléter les effectifs · 2) lois marginales · 3) $\bar x, \bar y$, Var, $\sigma$ · 4) covariance · 5) corrélation + interprétation · 6) équation de la droite + accepter/refuser.</p>
+      <a class="btn btn-primary btn-sm" href="exercices.html#ex-2d" style="margin-top:10px">Voir un exercice 2D résolu →</a></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:26px 0">
+        <a class="btn btn-primary" href="fiches.html">📄 Fiches de révision →</a>
+        <a class="btn btn-ghost" href="qcm.html#ch4">🎯 QCM Chapitre 4</a>
+        <button class="btn btn-ghost" id="doneBtn">✅ Marquer comme terminé</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/calculators/stats.js"></script>
+<script src="../js/charts/charts.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+  Store.setProgress('ch4', 30);
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    Store.setProgress('ch4', 100); this.textContent = '✅ Terminé !'; this.disabled = true;
+  });
+
+  // Exemple du cours : X=salaire (centres), Y=âge (centres)
+  const cx = [155,165,175,185];           // salaire
+  const cy = [50,60,72.5];                // âge
+  const nij = [[1,2,0],[2,3,3],[0,2,3],[0,1,3]];
+  const xL = ['[150;160[','[160;170[','[170;180[','[180;190['];
+  const yL = ['[45;55[','[55;65[','[65;80['];
+  const R = Stats.twoDim(cx, cy, nij);
+
+  // Tableau de contingence
+  let h = '<tr><th>Salaire \\ Âge</th>' + yL.map(y=>`<th>${y}</th>`).join('') + '<th>$n_{i\\cdot}$</th></tr>';
+  let rows = nij.map((row,i)=>`<tr><th>${xL[i]}</th>${row.map(v=>`<td>${v}</td>`).join('')}<td><strong>${R.ni[i]}</strong></td></tr>`).join('');
+  let last = `<tr><th>$n_{\\cdot j}$</th>${R.nj.map(v=>`<td><strong>${v}</strong></td>`).join('')}<td><strong>${R.N}</strong></td></tr>`;
+  setHTML('contTable', `<div class="table-wrap"><table class="stat"><thead>${h}</thead><tbody>${rows}${last}</tbody></table></div>`);
+
+  setHTML('margOut', `
+    <div class="card center"><small class="muted">$\\bar{x}$ (salaire)</small><div style="font-size:1.4rem;font-weight:800;color:var(--c1)">${R.xbar}</div></div>
+    <div class="card center"><small class="muted">$\\bar{y}$ (âge)</small><div style="font-size:1.4rem;font-weight:800;color:var(--c1)">${R.ybar}</div></div>
+    <div class="card center"><small class="muted">$\\sigma(X)$</small><div style="font-size:1.4rem;font-weight:800;color:var(--c3)">${R.sX}</div></div>
+    <div class="card center"><small class="muted">$\\sigma(Y)$</small><div style="font-size:1.4rem;font-weight:800;color:var(--c3)">${R.sY}</div></div>`);
+
+  setHTML('covOut', `<strong>Sur l'exemple :</strong> $\\overline{XY}=10941{,}875$, donc $\\text{Cov}(X,Y)=10941{,}875-(170\\times64{,}125)=\\mathbf{${R.cov}}$.`);
+  setHTML('corrOut', `<strong>Sur l'exemple :</strong> $\\rho_{XY}=\\dfrac{${R.cov}}{${R.sX}\\times${R.sY}}\\approx \\mathbf{${R.rho}}$ → liaison modérée.`);
+  setHTML('regOut', `<strong>Sur l'exemple :</strong> $a=\\dfrac{${R.cov}}{${R.varX}}\\approx${R.a}$, $b=${R.ybar}-${R.a}\\times${R.xbar}\\approx${R.b}$ → $D: Y=${R.a}X${R.b<0?'':'+'}${R.b}$. Comme $|\\rho|=${R.rho}<0{,}7$, la droite est <strong>refusée</strong>.`);
+
+  // Nuage de points (un point par case non vide, taille fixe)
+  const pts = [];
+  nij.forEach((row,i)=>row.forEach((v,j)=>{ if(v>0) pts.push({x:cx[i], y:cy[j]}); }));
+  function draw(){ Charts.scatter(document.getElementById('cvScatter'), pts, {line:{a:R.a,b:R.b}, xlabel:'salaire (X)', ylabel:'âge (Y)'}); }
+  draw(); window.addEventListener('resize', draw);
+</script>
+</body>
+</html>

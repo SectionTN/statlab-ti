@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 2 — Variable statistique discrète · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<div class="container chapter-layout" style="margin-top:24px">
+  <aside class="toc">
+    <strong style="display:block;margin-bottom:8px">Sommaire</strong>
+    <a href="#intro">L'idée du chapitre</a>
+    <a href="#effectifs">Effectifs & fréquences</a>
+    <a href="#tableau">Le tableau complet</a>
+    <a href="#graph">Représentations graphiques</a>
+    <a href="#repartition">Fonction de répartition</a>
+    <a href="#position">Mode · Médiane · Moyenne</a>
+    <a href="#dispersion">Étendue · Variance · Écart-type</a>
+    <a href="#pieges">Pièges & examen</a>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> › Chapitre 2</div>
+      <h1>Étude d'une variable discrète</h1>
+      <p class="lead muted">Quand la variable prend un nombre fini de valeurs précises ($x_1, x_2, \dots, x_n$) — comme un nombre d'enfants. On apprend à la <strong>résumer</strong> en un tableau, des graphiques et quelques paramètres.</p>
+    </div>
+
+    <section id="intro">
+      <div class="callout callout-exemple">
+        <h4>✏️ L'exemple fil rouge (tout le chapitre)</h4>
+        <p>Enquête dans un village : le <strong>nombre d'enfants $X$ par famille</strong> sur $N=200$ familles.</p>
+        <div class="table-wrap"><table class="stat">
+          <thead><tr><th>$x_i$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody><tr><th>$n_i$</th><td>18</td><td>32</td><td>66</td><td>41</td><td>32</td><td>9</td><td>2</td></tr></tbody>
+        </table></div>
+        <p style="font-size:.9rem">Ici $\Omega$ = les familles, $\omega$ = une famille, $X(\omega)$ = son nombre d'enfants.</p>
+      </div>
+    </section>
+
+    <section id="effectifs">
+      <h2>Effectifs & fréquences : les 4 colonnes</h2>
+      <div class="grid grid-2">
+        <div class="formula-card">
+          <div class="fc-head">Effectif partiel $n_i$</div>
+          <div class="fc-formula">$n_i = \text{Card}\{\omega : X(\omega)=x_i\}$</div>
+          <div class="fc-body"><p>Le nombre d'individus qui ont exactement la valeur $x_i$.</p><p class="muted" style="font-size:.85rem">Ex : $n_3=66$ → 66 familles ont 2 enfants.</p></div>
+        </div>
+        <div class="formula-card">
+          <div class="fc-head">Effectif cumulé $N_i$</div>
+          <div class="fc-formula">$N_i = n_1 + n_2 + \dots + n_i$</div>
+          <div class="fc-body"><p>Combien d'individus ont une valeur <strong>≤ $x_i$</strong>.</p><p class="muted" style="font-size:.85rem">Ex : $N_4=157$ → 157 familles ont ≤ 3 enfants.</p></div>
+        </div>
+        <div class="formula-card">
+          <div class="fc-head">Fréquence partielle $f_i$</div>
+          <div class="fc-formula">$f_i = \dfrac{n_i}{N}$</div>
+          <div class="fc-body"><p>La <strong>proportion</strong> (× 100 = pourcentage). $\sum f_i = 1$.</p><p class="muted" style="font-size:.85rem">Ex : $f=66/200=0{,}33$ → 33 % des familles.</p></div>
+        </div>
+        <div class="formula-card">
+          <div class="fc-head">Fréquence cumulée $F_i$</div>
+          <div class="fc-formula">$F_i = f_1 + f_2 + \dots + f_i$</div>
+          <div class="fc-body"><p>La proportion d'individus avec une valeur <strong>≤ $x_i$</strong>.</p><p class="muted" style="font-size:.85rem">Sert directement à trouver la médiane.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tableau">
+      <h2>Le tableau statistique complet</h2>
+      <p class="muted">Calculé automatiquement à partir de l'exemple. C'est <em>exactement</em> ce qu'on construit à la main en examen.</p>
+      <div id="tableDiscret"></div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="graph">
+      <h2>Représentations graphiques</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Diagramme en bâtons</h3>
+          <p class="muted" style="font-size:.88rem">Pour une variable <strong>discrète</strong> : un bâton par modalité, hauteur ∝ effectif.</p>
+          <canvas class="viz" id="cvBatons"></canvas>
+        </div>
+        <div class="card">
+          <h3>Diagramme à secteurs (rappel qualitatif)</h3>
+          <p class="muted" style="font-size:.88rem">Le degré d'un secteur : $d_i = \dfrac{n_i \times 360}{N}$.</p>
+          <canvas class="viz" id="cvPie"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="repartition">
+      <h2>La fonction de répartition $F_X$</h2>
+      <div class="callout callout-def"><h4>📘 Définition</h4><p>$F_X : \mathbb{R} \to [0;1]$, $F_X(x)$ = pourcentage des individus dont la valeur du caractère est $\le x$. C'est une <strong>courbe en escalier</strong> croissante, qui ne concerne que les variables quantitatives.</p></div>
+      <div class="formula-card" style="margin:16px 0">
+        <div class="fc-formula" style="font-size:1rem">$F_X(x) = \begin{cases} 0 & \text{si } x < x_1 \\ F_i & \text{si } x_i \le x < x_{i+1} \\ 1 & \text{si } x \ge x_n \end{cases}$</div>
+      </div>
+      <div class="card">
+        <h3>Courbe cumulative (en escalier)</h3>
+        <canvas class="viz" id="cvCumul"></canvas>
+        <p class="muted" style="font-size:.85rem;margin-top:8px">À chaque modalité, la courbe « saute » de $f_i$. La hauteur atteinte en $x_i$ vaut $F_i$.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="position">
+      <h2>Paramètres de position (tendance centrale)</h2>
+
+      <details class="concept" open>
+        <summary>Le mode $M_0$</summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>Le <strong>mode</strong> est la valeur qui a le plus grand effectif partiel.</p></div>
+          <p>Dans l'exemple : le plus grand effectif est 66, donc $M_0 = 2$. <span class="muted">(On peut avoir plusieurs modes, ou aucun.)</span></p>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>La médiane $M_e$</summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>$M_e$ vérifie $F_X(M_e^-) < 0{,}5 \le F_X(M_e^+)$. Elle partage la série en deux groupes de même effectif.</p></div>
+          <p><strong>Méthode par lecture de $F$ :</strong> on a $F_X(2^-)=0{,}25 < 0{,}5 \le F_X(2^+)=0{,}58$, donc $M_e = 2$.</p>
+          <div class="callout callout-astuce"><h4>🎯 Données brutes (rangées)</h4>
+            <p>• <strong>$N$ impair</strong> → $M_e$ = la valeur de rang $\frac{N+1}{2}$.<br>
+            • <strong>$N$ pair</strong> → $M_e$ = moyenne des valeurs de rang $\frac{N}{2}$ et $\frac{N}{2}+1$.</p>
+            <p class="muted" style="font-size:.85rem">Ex (N=9) : 3 3 4 12 <strong>13</strong> 13 13 15 15 → $M_e=13$. Ex (N=10) : … <strong>4</strong> <strong>5</strong> … → $M_e=\frac{4+5}{2}=4{,}5$.</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>La moyenne $\bar{x}$</summary>
+        <div class="concept-body">
+          <div class="formula-card"><div class="fc-formula">$\bar{x} = \dfrac{1}{N}\sum_{i=1}^{n} n_i x_i = \sum_{i=1}^{n} f_i x_i$</div></div>
+          <p style="margin-top:12px">Chaque valeur est <strong>pondérée</strong> par son effectif. Calcul sur l'exemple :</p>
+          <p>$\bar{x} = 0{,}09(0)+0{,}16(1)+0{,}33(2)+0{,}205(3)+0{,}16(4)+0{,}045(5)+0{,}01(6) = \mathbf{2{,}36}$</p>
+          <div class="callout callout-intu"><h4>💡 Interprétation</h4><p>En moyenne, une famille du quartier a 2,36 enfants. Une valeur <em>abstraite</em> : aucune famille n'a réellement 2,36 enfants !</p></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="dispersion">
+      <h2>Paramètres de dispersion (variabilité)</h2>
+      <div class="grid grid-3">
+        <div class="formula-card"><div class="fc-head">Étendue</div><div class="fc-formula">$e = x_{max} - x_{min}$</div><div class="fc-body"><p>Ex : $6-0 = 6$. Indicateur rudimentaire.</p></div></div>
+        <div class="formula-card"><div class="fc-head">Variance</div><div class="fc-formula">$\text{Var}(X) = \sum f_i x_i^2 - \bar{x}^2$</div><div class="fc-body"><p>Ex : $\approx 1{,}80$. Mesure l'écart moyen au carré.</p></div></div>
+        <div class="formula-card"><div class="fc-head">Écart-type</div><div class="fc-formula">$\sigma_X = \sqrt{\text{Var}(X)}$</div><div class="fc-body"><p>Ex : $\sqrt{1{,}80}\approx 1{,}341$. Même unité que $X$.</p></div></div>
+      </div>
+      <div class="callout callout-astuce"><h4>🎯 Astuce de calcul</h4><p>Calcule toujours $\sum f_i x_i^2$ (la « moyenne des carrés ») d'abord, puis retranche $\bar{x}^2$. C'est la formule développée, bien plus rapide que la définition $\sum f_i(x_i-\bar x)^2$.</p></div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="pieges">
+      <h2>Pièges & ce que le prof peut demander</h2>
+      <div class="callout callout-piege"><h4>⚠️ Variance : ne pas oublier le « $-\bar{x}^2$ »</h4><p>L'erreur n°1. $\sum f_i x_i^2$ seul n'est pas la variance.</p></div>
+      <div class="callout callout-piege"><h4>⚠️ Médiane : bien comparer à 0,5 sur $F$</h4><p>On cherche la 1ʳᵉ valeur où $F_i \ge 0{,}5$, pas l'effectif le plus proche.</p></div>
+      <div class="card">
+        <h3>🎓 Exercice-type d'examen</h3>
+        <p class="muted">Une série de données brutes (ventes, notes…) → 1) population, variable, type · 2) tableau complet ($n_i,f_i,N_i,F_i$) · 3) diagramme en bâtons · 4) $F_X$ + courbe · 5) mode & moyenne · 6) médiane · 7) variance & écart-type.</p>
+        <a class="btn btn-primary btn-sm" href="exercices.html#ex-ventes" style="margin-top:10px">Voir cet exercice résolu (52 jours de ventes) →</a>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:26px 0">
+        <a class="btn btn-primary" href="chapitre-3.html">Chapitre 3 : Variable continue →</a>
+        <a class="btn btn-ghost" href="qcm.html#ch2">🎯 QCM Chapitre 2</a>
+        <button class="btn btn-ghost" id="doneBtn">✅ Marquer comme terminé</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/calculators/stats.js"></script>
+<script src="../js/charts/charts.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+  Store.setProgress('ch2', 30);
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    Store.setProgress('ch2', 100); this.textContent = '✅ Terminé !'; this.disabled = true;
+  });
+
+  const serie = [{x:0,n:18},{x:1,n:32},{x:2,n:66},{x:3,n:41},{x:4,n:32},{x:5,n:9},{x:6,n:2}];
+  const R = Stats.discrete(serie);
+
+  // Tableau
+  let head = '<tr><th>$x_i$</th>' + R.rows.map(r=>`<td>${r.x}</td>`).join('') + '<th>Total</th></tr>';
+  let rn = '<tr><th>$n_i$</th>' + R.rows.map(r=>`<td>${r.n}</td>`).join('') + `<td><strong>${R.N}</strong></td></tr>`;
+  let rf = '<tr><th>$f_i$</th>' + R.rows.map(r=>`<td>${r.f}</td>`).join('') + '<td><strong>1</strong></td></tr>';
+  let rN = '<tr><th>$N_i$</th>' + R.rows.map(r=>`<td>${r.N}</td>`).join('') + '<td>—</td></tr>';
+  let rF = '<tr><th>$F_i$</th>' + R.rows.map(r=>`<td>${r.F}</td>`).join('') + '<td>—</td></tr>';
+  setHTML('tableDiscret', `<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${rn+rf+rN+rF}</tbody></table></div>
+    <div class="grid grid-4" style="margin-top:14px">
+      <div class="card center"><small class="muted">Moyenne</small><div style="font-size:1.5rem;font-weight:800;color:var(--primary)">${R.mean}</div></div>
+      <div class="card center"><small class="muted">Médiane</small><div style="font-size:1.5rem;font-weight:800;color:var(--primary)">${R.mediane}</div></div>
+      <div class="card center"><small class="muted">Mode</small><div style="font-size:1.5rem;font-weight:800;color:var(--primary)">${R.mode.join(', ')}</div></div>
+      <div class="card center"><small class="muted">Écart-type</small><div style="font-size:1.5rem;font-weight:800;color:var(--primary)">${R.ecartType}</div></div>
+    </div>`);
+
+  Charts.bars(document.getElementById('cvBatons'), serie.map(d=>({label:d.x, value:d.n})), {thin:true, color:'var(--c2)', xlabel:'nb enfants'});
+  Charts.pie(document.getElementById('cvPie'), serie.map(d=>({label:d.x+' enf.', value:d.n})));
+  Charts.cumulative(document.getElementById('cvCumul'), R.rows.map(r=>({x:r.x, F:r.F})), {mode:'step', xmin:-0.5, xmax:6.5, max:1, color:'var(--c2)', xlabel:'x'});
+
+  window.addEventListener('resize', () => {
+    Charts.bars(document.getElementById('cvBatons'), serie.map(d=>({label:d.x, value:d.n})), {thin:true, color:'var(--c2)', xlabel:'nb enfants'});
+    Charts.pie(document.getElementById('cvPie'), serie.map(d=>({label:d.x+' enf.', value:d.n})));
+    Charts.cumulative(document.getElementById('cvCumul'), R.rows.map(r=>({x:r.x, F:r.F})), {mode:'step', xmin:-0.5, xmax:6.5, max:1, color:'var(--c2)', xlabel:'x'});
+  });
+</script>
+</body>
+</html>

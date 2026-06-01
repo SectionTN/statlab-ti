@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiches de révision · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  @media print { .nav,.footer,.no-print{display:none!important} body{background:#fff} .card{box-shadow:none;border:1px solid #ccc} }
+</style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="../index.html">Accueil</a> › Fiches</div>
+    <h1>Fiches de révision</h1>
+    <p class="lead muted">Tout le cours condensé. Imprime, relis, mémorise.</p>
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Imprimer / PDF</button>
+      <a class="btn btn-primary btn-sm" href="#derniere-heure">⚡ Dernière heure avant l'examen</a>
+    </div>
+  </div>
+
+  <!-- Dernière heure -->
+  <section id="derniere-heure" class="section" style="padding-top:6px">
+    <div class="card" style="border:2px solid var(--danger)">
+      <h2>⚡ Dernière heure avant l'examen</h2>
+      <p class="muted">L'essentiel absolu, à relire 60 min avant l'épreuve.</p>
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="callout callout-def"><h4>🔑 Le réflexe n°1</h4><p>Identifie <strong>le type de variable</strong> : qualitatif (mots), discret (entiers comptés), continu (classes), 2D (couple). Ça décide tout.</p></div>
+        <div class="callout callout-piege"><h4>⚠️ Les 3 erreurs fatales</h4><p>1) Oublier $-\bar{x}^2$ dans la variance. 2) Confondre variable et modalité. 3) Tracer la régression sans vérifier $|\rho|\ge0{,}7$.</p></div>
+      </div>
+      <h3 style="margin-top:18px">Le formulaire minimal</h3>
+      <div class="table-wrap"><table class="stat">
+        <thead><tr><th>Besoin</th><th>Formule</th></tr></thead>
+        <tbody>
+          <tr><td>Fréquence</td><td>$f_i = n_i/N$</td></tr>
+          <tr><td>Moyenne (discret)</td><td>$\bar{x}=\sum f_i x_i$</td></tr>
+          <tr><td>Moyenne (continu)</td><td>$\bar{x}=\sum f_i c_i$</td></tr>
+          <tr><td>Variance</td><td>$\text{Var}=\sum f_i x_i^2 - \bar{x}^2$</td></tr>
+          <tr><td>Écart-type</td><td>$\sigma=\sqrt{\text{Var}}$</td></tr>
+          <tr><td>Médiane (continu)</td><td>$M_e=L_i+\frac{0{,}5-F(L_i)}{F(L_{i+1})-F(L_i)}a_i$</td></tr>
+          <tr><td>Mode (continu)</td><td>$M_0=L_i+\frac{\Delta_1}{\Delta_1+\Delta_2}a_i$</td></tr>
+          <tr><td>Nb classes (Sturge)</td><td>$k=1+3{,}3\log_{10}N$</td></tr>
+          <tr><td>Covariance</td><td>$\text{Cov}=\overline{XY}-\bar{x}\bar{y}$</td></tr>
+          <tr><td>Corrélation</td><td>$\rho=\frac{\text{Cov}}{\sigma_X\sigma_Y}$</td></tr>
+          <tr><td>Régression</td><td>$a=\frac{\text{Cov}}{\text{Var}(X)}$, $b=\bar{y}-a\bar{x}$</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- Fiches par chapitre -->
+  <section class="section">
+    <h2>Résumés par chapitre</h2>
+
+    <div class="card" style="margin:16px 0"><h3 style="color:var(--c1)">Chapitre 1 — Généralités</h3>
+      <ul style="color:var(--text-soft);line-height:1.9;padding-left:20px">
+        <li><strong>Population</strong> $\Omega$, <strong>individu</strong> $\omega$, $\text{Card}(\Omega)=N$.</li>
+        <li><strong>Variable</strong> $X:\Omega\to C$ ; <strong>modalités</strong> = valeurs possibles.</li>
+        <li><strong>Qualitatif</strong> : nominal (sans ordre) / ordinal (avec ordre).</li>
+        <li><strong>Quantitatif</strong> : discret (valeurs isolées) / continu (classes).</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin:16px 0"><h3 style="color:var(--c2)">Chapitre 2 — Variable discrète</h3>
+      <ul style="color:var(--text-soft);line-height:1.9;padding-left:20px">
+        <li>Tableau : $n_i$, $f_i=n_i/N$, $N_i$ (cumulé), $F_i$ (cumulée).</li>
+        <li>Graphiques : diagramme en <strong>bâtons</strong>, courbe cumulative en <strong>escalier</strong>.</li>
+        <li>$F_X(x)$ = % des individus $\le x$.</li>
+        <li>Position : mode (effectif max), médiane ($F\ge0{,}5$), moyenne $\sum f_i x_i$.</li>
+        <li>Dispersion : étendue $x_{max}-x_{min}$, variance $\sum f_i x_i^2-\bar{x}^2$, $\sigma=\sqrt{\text{Var}}$.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin:16px 0"><h3 style="color:var(--c3)">Chapitre 3 — Variable continue</h3>
+      <ul style="color:var(--text-soft);line-height:1.9;padding-left:20px">
+        <li>Classes $[L_k;L_{k+1}[$ ; centre $c_k=\frac{L_k+L_{k+1}}2$ ; amplitude $a=e/k$.</li>
+        <li>Nombre de classes : $\sqrt N$, Sturge $1+3{,}3\log_{10}N$, Yule $2{,}5\sqrt[4]N$.</li>
+        <li>Graphiques : <strong>histogramme</strong> (rectangles collés), <strong>polygone cumulatif</strong>.</li>
+        <li>Mode par formule $\Delta$, médiane par <strong>interpolation</strong>, moyenne $\sum f_i c_i$.</li>
+        <li>Variance $\sum f_i c_i^2-\bar{x}^2$, écart-type $\sqrt{\text{Var}}$.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin:16px 0"><h3 style="color:var(--c4)">Chapitre 4 — Deux dimensions</h3>
+      <ul style="color:var(--text-soft);line-height:1.9;padding-left:20px">
+        <li>Tableau de contingence $n_{ij}$ ; $f_{ij}=n_{ij}/N$.</li>
+        <li>Lois marginales : $n_{i\cdot}$ (lignes), $n_{\cdot j}$ (colonnes) → $\bar{x},\bar{y}$, Var, $\sigma$.</li>
+        <li>Nuage de points = couples $(x_i,y_j)$.</li>
+        <li>Covariance $\overline{XY}-\bar{x}\bar{y}$ ; corrélation $\rho=\frac{\text{Cov}}{\sigma_X\sigma_Y}\in[-1;1]$.</li>
+        <li>Régression $Y=aX+b$, $a=\frac{\text{Cov}}{\text{Var}(X)}$, $b=\bar{y}-a\bar{x}$. Accepter si $|\rho|\ge0{,}7$.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+</script>
+</body>
+</html>

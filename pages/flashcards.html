@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="container">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="../index.html">Accueil</a> › Flashcards</div>
+    <h1>Flashcards</h1>
+    <p class="lead muted">Définitions, formules et méthodes du cours. Clique pour retourner la carte. Marque tes favorites ★.</p>
+  </div>
+
+  <section class="section" style="padding-top:6px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px" id="filters"></div>
+    <div class="grid grid-3" id="cards"></div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../data/flashcards.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+
+  let filter='tous';
+  const filters={tous:'Toutes',ch1:'Ch.1',ch2:'Ch.2',ch3:'Ch.3',ch4:'Ch.4',fav:'★ Favoris'};
+  const renderMath = el => { if (typeof renderMathInElement==='function') renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); };
+
+  function renderFilters(){
+    setHTML('filters', Object.keys(filters).map(f=>`<button class="btn btn-sm ${filter===f?'btn-primary':'btn-ghost'}" data-f="${f}">${filters[f]}</button>`).join(''));
+    document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;renderFilters();render();}));
+  }
+
+  function render(){
+    let list=FLASHCARDS.map((c,i)=>({...c,id:'fc'+i}));
+    if(filter==='fav') list=list.filter(c=>Store.isFav(c.id));
+    else if(filter!=='tous') list=list.filter(c=>c.ch===filter);
+    setHTML('cards', list.length? list.map(c=>{
+      const fav=Store.isFav(c.id);
+      return `<div class="flashcard" data-id="${c.id}">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <span class="badge badge-soft" style="position:absolute;top:14px;left:14px">${c.cat}</span>
+            <button class="fav-star ${fav?'on':''}" data-fav="${c.id}" style="position:absolute;top:10px;right:14px">★</button>
+            <div style="font-size:1.25rem;font-weight:700">${c.f}</div>
+            <small class="muted" style="margin-top:12px">Clique pour la réponse</small>
+          </div>
+          <div class="flashcard-face flashcard-back"><div>${c.b}</div></div>
+        </div></div>`;
+    }).join('') : '<p class="muted">Aucune carte. Ajoute des favoris ★ depuis les autres filtres.</p>');
+    document.querySelectorAll('.flashcard').forEach(card=>card.addEventListener('click',e=>{ if(e.target.dataset.fav!==undefined)return; card.classList.toggle('flipped'); }));
+    document.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const on=Store.toggleFav(b.dataset.fav);b.classList.toggle('on',on);}));
+    renderMath(document.getElementById('cards'));
+  }
+  renderFilters(); render();
+</script>
+</body>
+</html>

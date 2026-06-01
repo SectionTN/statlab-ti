@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 1 — Généralités sur la statistique · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<div class="container chapter-layout" style="margin-top:24px">
+  <aside class="toc">
+    <strong style="display:block;margin-bottom:8px">Sommaire</strong>
+    <a href="#intro">Qu'est-ce que la statistique ?</a>
+    <a href="#vocab">Le vocabulaire</a>
+    <a href="#types">Types de caractères</a>
+    <a href="#arbre">L'arbre de décision</a>
+    <a href="#pieges">Pièges fréquents</a>
+    <a href="#exam">Ce que le prof peut demander</a>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> › Chapitre 1</div>
+      <h1>Généralités sur la statistique</h1>
+      <p class="lead muted">Avant de calculer quoi que ce soit, il faut <strong>parler le même langage</strong>. Ce chapitre pose tout le vocabulaire que tu réutiliseras dans les 3 chapitres suivants.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <span class="badge badge-soft">⏱️ ~20 min</span>
+        <span class="badge badge-examen">Base de tout le cours</span>
+      </div>
+    </div>
+
+    <section id="intro">
+      <h2>Qu'est-ce que la statistique ?</h2>
+      <p>La <strong>statistique</strong> est l'étude de la collecte de données, de leur analyse, leur traitement, l'interprétation des résultats et leur présentation, afin de rendre les données compréhensibles par tous. C'est à la fois une <em>science</em>, une <em>méthode</em> et un ensemble de <em>techniques</em>.</p>
+
+      <div class="callout callout-intu">
+        <h4>💡 L'intuition</h4>
+        <p>Imagine 200 familles et leur nombre d'enfants. Lire la liste brute ne dit rien. La statistique, c'est l'art de <strong>résumer</strong> ce désordre en quelques chiffres parlants (une moyenne, un graphique) pour <strong>décrire</strong>, <strong>prévoir</strong> et <strong>décider</strong>.</p>
+      </div>
+
+      <p>Concrètement, faire de la statistique c'est :</p>
+      <ul style="color:var(--text-soft);padding-left:22px;line-height:1.9">
+        <li>recueillir des données ;</li>
+        <li>présenter et résumer ces données ;</li>
+        <li>tirer des conclusions sur la population étudiée et aider à la prise de décision ;</li>
+        <li>en présence de données qui dépendent du temps, faire de la <strong>prévision</strong>.</li>
+      </ul>
+    </section>
+
+    <hr class="divider">
+
+    <section id="vocab">
+      <h2>Le vocabulaire indispensable</h2>
+      <p class="muted">Cinq mots reviennent partout. Maîtrise-les une fois, tu les utilises pour toujours.</p>
+
+      <details class="concept" open>
+        <summary>① Population &nbsp;<span class="tag">notée Ω</span></summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>On appelle <strong>population</strong> l'ensemble sur lequel porte notre étude statistique. Cet ensemble est noté $\Omega$.</p></div>
+          <p><strong>Pourquoi ce mot ?</strong> Au début, la statistique servait à recenser les populations humaines. Aujourd'hui « population » désigne <em>tout</em> objet étudié : des ampoules, des canettes, des jours de vente…</p>
+          <div class="callout callout-exemple"><h4>✏️ Exemple du cours</h4><p>On étudie le nombre de frères et sœurs des étudiants TI. Alors $\Omega$ = l'ensemble des étudiants TI.</p></div>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>② Individu (unité statistique) &nbsp;<span class="tag">noté ω</span></summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>On appelle <strong>individu</strong> tout élément de la population $\Omega$. Il est noté $\omega$ (avec $\omega \in \Omega$).</p></div>
+          <p>L'individu, c'est « un » de la population. Une famille, une ampoule, une canette.</p>
+          <div class="callout callout-astuce"><h4>🎯 À retenir</h4><p>$\text{Card}(\Omega) = N$ = le nombre total d'individus. Ce $N$ revient dans <strong>toutes</strong> les formules (fréquences, moyenne…).</p></div>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>③ Caractère / Variable statistique &nbsp;<span class="tag">noté X</span></summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>On appelle <strong>caractère</strong> (ou variable statistique, V.S.) toute application $X : \Omega \to C$. L'ensemble $C$ est l'ensemble des valeurs du caractère (ce qui est mesuré ou observé sur les individus).</p></div>
+          <p><strong>L'intuition :</strong> le caractère, c'est <em>la question qu'on pose</em> à chaque individu. « Quel âge as-tu ? » → la variable est « l'âge ». Une variable statistique se note par une lettre majuscule.</p>
+          <div class="table-wrap"><table class="stat">
+            <thead><tr><th>Question posée</th><th>Variable statistique</th></tr></thead>
+            <tbody>
+              <tr><td>Es-tu célibataire, marié·e, divorcé·e ?</td><td>État civil</td></tr>
+              <tr><td>Es-tu satisfait·e de ton niveau de vie ?</td><td>Degré de satisfaction</td></tr>
+              <tr><td>Quel âge as-tu ?</td><td>L'âge</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>④ Modalités &nbsp;<span class="tag">les valeurs possibles</span></summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>Les <strong>modalités</strong> sont les différentes valeurs que peut prendre la variable, ou les différentes situations dans lesquelles les individus peuvent se trouver.</p></div>
+          <p>En pratique, ce sont les <strong>réponses possibles</strong> à la question. Elles peuvent être numériques ou non.</p>
+          <div class="callout callout-exemple"><h4>✏️ Exemples</h4><p>• Variable « situation familiale » → modalités : célibataire, marié, divorcé.<br>• Variable « statut d'interrupteur » → modalités : 0 et 1.</p></div>
+        </div>
+      </details>
+
+      <details class="concept">
+        <summary>⑤ Épreuve statistique &nbsp;<span class="tag">l'expérience</span></summary>
+        <div class="concept-body">
+          <div class="callout callout-def"><h4>📘 Définition</h4><p>L'<strong>épreuve statistique</strong> est une expérience que l'on provoque. C'est l'étape préliminaire : prendre contact avec les observations.</p></div>
+          <div class="callout callout-exemple"><h4>✏️ Exemple du cours</h4><p>Un fabricant d'ampoules teste 4 types de filaments : il fabrique 4 échantillons identiques (sauf le filament), les fait brûler jusqu'à extinction, puis compare la durée de vie.</p></div>
+        </div>
+      </details>
+    </section>
+
+    <hr class="divider">
+
+    <section id="types">
+      <h2>Les deux grandes familles de caractères</h2>
+      <p>Tout le reste du cours dépend de cette distinction. C'est <strong>la</strong> question à se poser au début de chaque exercice.</p>
+
+      <div class="grid grid-2" style="margin:18px 0">
+        <div class="card" style="border-top:4px solid var(--c4)">
+          <h3>🔤 Qualitatif</h3>
+          <p>Les modalités sont des <strong>mots</strong>, pas des chiffres. On ne peut pas faire d'opérations arithmétiques.</p>
+          <p style="margin-top:10px"><strong>Nominal</strong> : pas d'ordre. <em>(moyen de transport : voiture, à pied, vélo)</em></p>
+          <p><strong>Ordinal</strong> : il existe un ordre. <em>(mention : passable &lt; bien &lt; très bien)</em></p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--c2)">
+          <h3>🔢 Quantitatif</h3>
+          <p>Les modalités sont des <strong>nombres</strong> sur lesquels somme, moyenne… ont un sens.</p>
+          <p style="margin-top:10px"><strong>Discret</strong> : valeurs isolées (souvent entières). <em>(nombre d'enfants)</em></p>
+          <p><strong>Continu</strong> : valeurs dans un intervalle, regroupées en <strong>classes</strong>. <em>(la taille, l'âge)</em></p>
+        </div>
+      </div>
+
+      <div class="callout callout-astuce">
+        <h4>🎯 Le réflexe gagnant</h4>
+        <p>« Puis-je calculer une moyenne qui a du sens ? » Non → <strong>qualitatif</strong>. Oui, et les valeurs sont comptables une à une → <strong>discret</strong>. Oui, mais elles forment un continuum (intervalles) → <strong>continu</strong>.</p>
+      </div>
+    </section>
+
+    <section id="arbre">
+      <h2>L'arbre de décision</h2>
+      <p class="muted">Imprime-le mentalement : il déclenche le bon chapitre.</p>
+      <div class="card" style="background:var(--bg-soft);text-align:center;padding:28px">
+        <div style="font-weight:800;font-size:1.05rem">Quelle est la nature de la variable ?</div>
+        <div style="margin:18px 0;color:var(--text-faint)">↙ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↘</div>
+        <div class="grid grid-2" style="gap:14px">
+          <div>
+            <span class="badge badge-difficile">Qualitatif</span>
+            <p style="font-size:.88rem;margin-top:8px">Modalités = mots<br>→ tuyaux d'orgue, secteurs<br>→ pas de moyenne</p>
+          </div>
+          <div>
+            <span class="badge badge-examen">Quantitatif</span>
+            <p style="font-size:.88rem;margin-top:8px"><strong>Discret</strong> → <a href="chapitre-2.html">Chapitre 2</a><br><strong>Continu</strong> (classes) → <a href="chapitre-3.html">Chapitre 3</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="pieges">
+      <h2>Pièges fréquents</h2>
+      <div class="callout callout-piege"><h4>⚠️ Piège 1 — confondre variable et modalité</h4><p>« Célibataire » n'est PAS la variable, c'est une <strong>modalité</strong>. La variable est « la situation familiale ». À l'examen on demande souvent « déterminez la variable ET son type ».</p></div>
+      <div class="callout callout-piege"><h4>⚠️ Piège 2 — un nombre n'est pas toujours quantitatif</h4><p>Un numéro de maillot, un code postal sont des <strong>chiffres mais qualitatifs</strong> : leur moyenne n'a aucun sens.</p></div>
+      <div class="callout callout-piege"><h4>⚠️ Piège 3 — discret vs continu</h4><p>Si les données sont données par <strong>intervalles</strong> $[25;30[$ → continu. Si ce sont des valeurs précises comptées (0, 1, 2 enfants) → discret.</p></div>
+    </section>
+
+    <section id="exam">
+      <h2>🎓 Ce que le professeur peut demander</h2>
+      <div class="card">
+        <ol style="color:var(--text-soft);padding-left:20px;line-height:2">
+          <li>« Déterminer la population et l'individu » → identifier $\Omega$ et $\omega$.</li>
+          <li>« Déterminer la variable statistique et son <strong>type</strong> » → la question + qualitatif/quantitatif/discret/continu.</li>
+          <li>« Donner les modalités » → lister les valeurs possibles.</li>
+          <li>Reconnaître nominal vs ordinal sur un exemple concret.</li>
+        </ol>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:26px 0">
+        <a class="btn btn-primary" href="chapitre-2.html">Chapitre 2 : Variable discrète →</a>
+        <a class="btn btn-ghost" href="qcm.html#ch1">🎯 Tester mes connaissances (QCM Ch.1)</a>
+        <button class="btn btn-ghost" id="doneBtn">✅ Marquer comme terminé</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+  Store.setProgress('ch1', 30);
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    Store.setProgress('ch1', 100); this.textContent = '✅ Terminé !'; this.disabled = true;
+  });
+</script>
+</body>
+</html>

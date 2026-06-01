@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 3 — Variable statistique continue · StatLab</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<div class="container chapter-layout" style="margin-top:24px">
+  <aside class="toc">
+    <strong style="display:block;margin-bottom:8px">Sommaire</strong>
+    <a href="#intro">L'idée : les classes</a>
+    <a href="#nbclasses">Combien de classes ?</a>
+    <a href="#amplitude">Amplitude & centre</a>
+    <a href="#tableau">Le tableau complet</a>
+    <a href="#graph">Histogramme & polygone</a>
+    <a href="#mode">Mode (par formule)</a>
+    <a href="#mediane">Médiane (interpolation)</a>
+    <a href="#dispersion">Variance & écart-type</a>
+    <a href="#exam">Examen</a>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> › Chapitre 3</div>
+      <h1>Étude d'une variable continue</h1>
+      <p class="lead muted">Quand il y a trop de valeurs distinctes, on ne les liste plus une à une : on les regroupe en <strong>classes</strong> (des intervalles). La logique du chapitre 2 reste, mais on remplace $x_i$ par le <strong>centre de classe</strong> $c_i$.</p>
+    </div>
+
+    <section id="intro">
+      <div class="callout callout-exemple">
+        <h4>✏️ L'exemple fil rouge</h4>
+        <p>L'<strong>âge de $N=200$ salariés</strong> d'une entreprise, regroupé en classes de 5 ans :</p>
+        <div class="table-wrap"><table class="stat">
+          <thead><tr><th>Âge</th><th>[25;30[</th><th>[30;35[</th><th>[35;40[</th><th>[40;45[</th><th>[45;50[</th></tr></thead>
+          <tbody><tr><th>$n_i$</th><td>60</td><td>40</td><td>50</td><td>30</td><td>20</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="formula-card">
+        <div class="fc-head">Anatomie d'une classe $C_k = [L_k\,;\,L_{k+1}[$</div>
+        <div class="fc-body"><dl>
+          <dt>$L_k$</dt><dd>borne inférieure</dd>
+          <dt>$L_{k+1}$</dt><dd>borne supérieure</dd>
+          <dt>$a_k$</dt><dd>le pas = amplitude = longueur $= L_{k+1}-L_k$</dd>
+          <dt>$c_k$</dt><dd>le centre $= \dfrac{L_k + L_{k+1}}{2}$ &nbsp;(remplace $x_i$ dans les calculs)</dd>
+        </dl></div>
+      </div>
+    </section>
+
+    <section id="nbclasses">
+      <h2>Combien de classes choisir ? (3 méthodes)</h2>
+      <p class="muted">Quand on part de données brutes, le cours propose trois formules au choix.</p>
+      <div class="grid grid-3">
+        <div class="formula-card"><div class="fc-head">1. Racine</div><div class="fc-formula">$k \simeq \sqrt{N}$</div><div class="fc-body"><p>$[\sqrt N]$ ou $[\sqrt N]+1$.</p></div></div>
+        <div class="formula-card"><div class="fc-head">2. Sturge</div><div class="fc-formula">$k = 1 + 3{,}3\,\log_{10}(N)$</div><div class="fc-body"><p>La plus utilisée en examen.</p></div></div>
+        <div class="formula-card"><div class="fc-head">3. Yule</div><div class="fc-formula">$k = 2{,}5\,\sqrt[4]{N}$</div><div class="fc-body"><p>$=2{,}5\,N^{1/4}$.</p></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>🧮 Calculateur express</h3>
+        <div class="control"><label>Effectif total N <b id="nVal">100</b></label><input type="range" id="nRange" min="10" max="500" value="100"></div>
+        <div id="nbOut" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <section id="amplitude">
+      <h2>Amplitude à partir de l'étendue</h2>
+      <div class="formula-card"><div class="fc-formula">$a_i = \dfrac{e}{k} = \dfrac{x_{max}-x_{min}}{k}$</div>
+      <div class="fc-body"><p>L'étendue $e$ divisée par le nombre de classes donne le pas. Dans l'exemple : $\frac{50-25}{5}=5$ → des classes de 5 ans. ✔️</p></div></div>
+    </section>
+
+    <section id="tableau">
+      <h2>Le tableau statistique complet</h2>
+      <p class="muted">Avec centres $c_i$, effectifs/fréquences cumulés croissants. Calculé automatiquement.</p>
+      <div id="tableCont"></div>
+    </section>
+
+    <hr class="divider">
+
+    <section id="graph">
+      <h2>Représentations graphiques</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Histogramme</h3>
+          <p class="muted" style="font-size:.88rem">Des rectangles <strong>collés</strong>, largeur = amplitude, surface ∝ effectif.</p>
+          <canvas class="viz" id="cvHist"></canvas>
+        </div>
+        <div class="card">
+          <h3>Polygone cumulatif</h3>
+          <p class="muted" style="font-size:.88rem">Joint $(L_0,0),(L_1,N_1),\dots,(L_n,N)$ par des segments. Sert à lire la médiane.</p>
+          <canvas class="viz" id="cvPoly"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="mode">
+      <h2>Le mode (classe modale + formule)</h2>
+      <div class="callout callout-def"><h4>📘 Définition</h4><p>La <strong>classe modale</strong> est celle de plus grand effectif. Le mode se calcule ensuite par interpolation :</p></div>
+      <div class="formula-card"><div class="fc-formula">$M_0 = L_i + \dfrac{\Delta_1}{\Delta_1 + \Delta_2}\times a_i$</div>
+        <div class="fc-body"><dl>
+          <dt>$L_i$</dt><dd>borne inf. de la classe modale</dd>
+          <dt>$a_i$</dt><dd>amplitude de la classe modale</dd>
+          <dt>$\Delta_1$</dt><dd>$= n_0 - n_1$ (effectif modal − classe précédente)</dd>
+          <dt>$\Delta_2$</dt><dd>$= n_0 - n_2$ (effectif modal − classe suivante)</dd>
+        </dl></div>
+      </div>
+      <p id="modeOut" class="callout callout-exemple"></p>
+    </section>
+
+    <section id="mediane">
+      <h2>La médiane (par interpolation linéaire)</h2>
+      <div class="callout callout-def"><h4>📘 Définition</h4><p>$M_e$ est la valeur telle que $F(M_e)=0{,}5$. On la trouve dans la classe où $F$ franchit 0,5 :</p></div>
+      <div class="formula-card"><div class="fc-formula">$\dfrac{F(L_{i+1})-F(L_i)}{L_{i+1}-L_i} = \dfrac{0{,}5 - F(L_i)}{M_e - L_i}$</div>
+        <div class="fc-body"><p>D'où&nbsp; $M_e = L_i + \dfrac{0{,}5 - F(L_i)}{F(L_{i+1})-F(L_i)} \times a_i$. C'est la lecture graphique sur le polygone (la tangente $\tan\alpha$).</p></div>
+      </div>
+      <p id="medOut" class="callout callout-exemple"></p>
+    </section>
+
+    <hr class="divider">
+
+    <section id="dispersion">
+      <h2>Moyenne, variance & écart-type</h2>
+      <div class="grid grid-3">
+        <div class="formula-card"><div class="fc-head">Moyenne</div><div class="fc-formula">$\bar{x} = \sum f_i c_i$</div><div class="fc-body"><p>Le centre $c_i$ remplace $x_i$.</p></div></div>
+        <div class="formula-card"><div class="fc-head">Variance</div><div class="fc-formula">$\text{Var}(X)=\sum f_i c_i^2 - \bar{x}^2$</div><div class="fc-body"><p>Même formule développée qu'au Ch.2.</p></div></div>
+        <div class="formula-card"><div class="fc-head">Écart-type</div><div class="fc-formula">$\sigma_X=\sqrt{\text{Var}(X)}$</div><div class="fc-body"><p id="sigOut"></p></div></div>
+      </div>
+    </section>
+
+    <section id="exam">
+      <h2>🎓 Examen</h2>
+      <div class="card"><p class="muted">Données brutes → 1) type · 2) nombre de classes (Sturge/Yule) · 3) amplitude · 4) tableau (centres, cumulés) · 5) histogramme + polygone · 6) moyenne, mode (formule Δ), médiane (interpolation) · 7) variance & écart-type.</p>
+      <a class="btn btn-primary btn-sm" href="exercices.html#ex-tubes" style="margin-top:10px">Voir l'exercice « diamètre de 100 tubes » résolu →</a></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:26px 0">
+        <a class="btn btn-primary" href="chapitre-4.html">Chapitre 4 : Deux dimensions →</a>
+        <a class="btn btn-ghost" href="qcm.html#ch3">🎯 QCM Chapitre 3</a>
+        <button class="btn btn-ghost" id="doneBtn">✅ Marquer comme terminé</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="footer"></div>
+
+<script src="../js/app.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/calculators/stats.js"></script>
+<script src="../js/charts/charts.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav('../'));
+  setHTML('footer', buildFooter());
+  Store.setProgress('ch3', 30);
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    Store.setProgress('ch3', 100); this.textContent = '✅ Terminé !'; this.disabled = true;
+  });
+
+  // Calculateur nombre de classes
+  function renderNb() {
+    const N = +document.getElementById('nRange').value;
+    document.getElementById('nVal').textContent = N;
+    const k = Stats.nbClasses(N);
+    setHTML('nbOut', `
+      <div class="card center"><small class="muted">Racine √N</small><div style="font-size:1.6rem;font-weight:800;color:var(--c1)">${k.racine}</div></div>
+      <div class="card center"><small class="muted">Sturge</small><div style="font-size:1.6rem;font-weight:800;color:var(--c3)">${k.sturge}</div></div>
+      <div class="card center"><small class="muted">Yule</small><div style="font-size:1.6rem;font-weight:800;color:var(--c4)">${k.yule}</div></div>`);
+  }
+  document.getElementById('nRange').addEventListener('input', renderNb); renderNb();
+
+  // Exemple continu
+  const classes = [{l0:25,l1:30,n:60},{l0:30,l1:35,n:40},{l0:35,l1:40,n:50},{l0:40,l1:45,n:30},{l0:45,l1:50,n:20}];
+  const R = Stats.continue(classes);
+
+  let head = '<tr><th>Classe</th><th>$c_i$</th><th>$n_i$</th><th>$f_i$</th><th>$N_i\\!\\uparrow$</th><th>$F_i\\!\\uparrow$</th></tr>';
+  let body = R.rows.map((r,i)=>`<tr${i===R.modaleIndex?' style="background:var(--primary-soft)"':''}><th>[${r.l0};${r.l1}[</th><td>${r.centre}</td><td>${r.n}</td><td>${r.f}</td><td>${r.N}</td><td>${r.F}</td></tr>`).join('');
+  setHTML('tableCont', `<div class="table-wrap"><table class="stat"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <div class="grid grid-4" style="margin-top:14px">
+      <div class="card center"><small class="muted">Moyenne</small><div style="font-size:1.4rem;font-weight:800;color:var(--primary)">${R.mean}</div></div>
+      <div class="card center"><small class="muted">Mode</small><div style="font-size:1.4rem;font-weight:800;color:var(--primary)">${R.mode}</div></div>
+      <div class="card center"><small class="muted">Médiane</small><div style="font-size:1.4rem;font-weight:800;color:var(--primary)">${R.mediane}</div></div>
+      <div class="card center"><small class="muted">Écart-type</small><div style="font-size:1.4rem;font-weight:800;color:var(--primary)">${R.ecartType}</div></div>
+    </div>`);
+
+  setHTML('modeOut', `<strong>Sur l'exemple :</strong> classe modale [${R.modeClasse[0]};${R.modeClasse[1]}[ (effectif 60). $M_0 = ${R.mode}$ ans.`);
+  setHTML('medOut', `<strong>Sur l'exemple :</strong> $F$ franchit 0,5 dans [35;40[. $M_e \\approx ${R.mediane}$ ans.`);
+  setHTML('sigOut', `Ex : $\\sigma_X = ${R.ecartType}$.`);
+
+  function draw(){
+    Charts.histogram(document.getElementById('cvHist'), classes, {color:'var(--c3)', xlabel:'âge'});
+    Charts.cumulative(document.getElementById('cvPoly'), R.rows.map(r=>({x:r.l1, F:r.N})), {mode:'polygon', xmin:25, xmax:50, max:R.N, color:'var(--c3)', xlabel:'âge', median:R.mediane*1});
+  }
+  draw(); window.addEventListener('resize', draw);
+</script>
+</body>
+</html>

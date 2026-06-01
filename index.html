@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StatLab — Statistique Descriptive TI1 · Version interactive du cours</title>
+<meta name="description" content="Plateforme interactive du cours de Statistique Descriptive (TI1, ISET Sidi Bouzid). Comprendre, s'entraîner, réussir les examens.">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div id="nav"></div>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div class="fade-in">
+      <span class="eyebrow">📊 Version interactive du cours · TI1</span>
+      <h1>Enfin, comprends vraiment les statistiques.</h1>
+      <p class="lead">Tout le cours de <strong>Statistique Descriptive</strong> transformé en plateforme interactive : explications humaines, formules expliquées, exercices résolus pas à pas, visualisations et QCM. Construit <strong>à partir de ton cours</strong>, pas d'un cours générique.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="pages/chapitre-1.html">Commencer le cours →</a>
+        <a class="btn btn-ghost" href="pages/lab.html">🧪 Ouvrir le Lab</a>
+      </div>
+      <div style="margin-top:26px" class="stat-strip">
+        <div class="s"><b>4</b><span>Chapitres</span></div>
+        <div class="s"><b>80+</b><span>QCM</span></div>
+        <div class="s"><b id="streakBox">0</b><span>Jours de série 🔥</span></div>
+        <div class="s"><b id="globBox">0%</b><span>Progression</span></div>
+      </div>
+    </div>
+    <div class="card fade-in" style="padding:26px">
+      <h3 style="margin-bottom:6px">Ta progression</h3>
+      <p class="muted" style="font-size:.88rem;margin-bottom:18px">Reprends là où tu t'es arrêté·e.</p>
+      <div id="progList"></div>
+      <hr class="divider" style="margin:18px 0">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-sm btn-ghost" href="pages/fiches.html">📄 Dernière heure avant l'examen</a>
+        <a class="btn btn-sm btn-ghost" href="pages/qcm.html">🎯 Mode examen</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section">
+    <h2>Le parcours du cours</h2>
+    <p class="muted" style="margin-bottom:24px">Les 4 chapitres dans l'ordre du professeur. Chaque chapitre = cours humanisé + formules + exercices corrigés + QCM.</p>
+    <div class="grid grid-4" id="chapGrid"></div>
+  </section>
+
+  <section class="section">
+    <h2>Tes outils pour réussir</h2>
+    <div class="grid grid-3" style="margin-top:20px">
+      <a href="pages/exercices.html" class="card card-hover" style="text-decoration:none">
+        <h3>📝 Exercices guidés</h3>
+        <p>Tous les exercices et TD du cours, résolus <strong>étape par étape</strong> avec le raisonnement, pas juste la réponse.</p>
+      </a>
+      <a href="pages/lab.html" class="card card-hover" style="text-decoration:none">
+        <h3>🧪 Lab de visualisation</h3>
+        <p>Manipule les données, observe histogrammes, courbes cumulatives, nuages de points et régression en direct.</p>
+      </a>
+      <a href="pages/qcm.html" class="card card-hover" style="text-decoration:none">
+        <h3>🎯 QCM & Mode examen</h3>
+        <p>Plus de 80 questions issues du cours. Timer, score, corrections détaillées et simulation d'examen.</p>
+      </a>
+      <a href="pages/flashcards.html" class="card card-hover" style="text-decoration:none">
+        <h3>🃏 Flashcards</h3>
+        <p>Définitions, formules et méthodes en cartes à mémoriser. Marque tes favorites.</p>
+      </a>
+      <a href="pages/fiches.html" class="card card-hover" style="text-decoration:none">
+        <h3>📄 Fiches de révision</h3>
+        <p>Résumés par chapitre, formulaire complet et la fiche « Dernière heure » avant l'examen.</p>
+      </a>
+      <a href="pages/exercices.html#apprendre" class="card card-hover" style="text-decoration:none">
+        <h3>🧭 Apprendre à résoudre</h3>
+        <p>Reconnaître le type d'exercice, choisir la bonne méthode, éviter les pièges classiques.</p>
+      </a>
+    </div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="js/app.js"></script>
+<script src="js/storage.js"></script>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="js/katex-render.js"></script>
+<script>
+  setHTML('nav', buildNav(''));
+  setHTML('footer', buildFooter());
+
+  const chapters = [
+    { id: 'ch1', n: 1, c: 'var(--c1)', t: 'Généralités', d: 'Le vocabulaire de base : population, individu, caractère, modalités, types de variables.', tags: ['Vocabulaire', 'Qualitatif/Quantitatif'] },
+    { id: 'ch2', n: 2, c: 'var(--c2)', t: 'Variable discrète', d: 'Effectifs, fréquences, fonction de répartition, mode, médiane, moyenne, variance.', tags: ['Bâtons', 'Cumulatif', 'Paramètres'] },
+    { id: 'ch3', n: 3, c: 'var(--c3)', t: 'Variable continue', d: 'Classes, nombre de classes, histogramme, mode & médiane par interpolation.', tags: ['Classes', 'Sturge/Yule', 'Histogramme'] },
+    { id: 'ch4', n: 4, c: 'var(--c4)', t: 'Deux dimensions', d: 'Tableau de contingence, covariance, corrélation et régression linéaire.', tags: ['Covariance', 'Corrélation', 'Régression'] },
+  ];
+
+  setHTML('chapGrid', chapters.map(ch => {
+    const p = Store.getProgress(ch.id);
+    return `<a class="card card-hover chapter-card" style="text-decoration:none" href="pages/chapitre-${ch.n}.html">
+      <div class="num" style="background:${ch.c}">${ch.n}</div>
+      <h3>${ch.t}</h3>
+      <p style="font-size:.9rem">${ch.d}</p>
+      <div class="progress" style="margin-top:6px"><span style="width:${p}%"></span></div>
+      <small class="muted">${p}% complété</small>
+      <div class="tags">${ch.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    </a>`;
+  }).join(''));
+
+  setHTML('progList', chapters.map(ch => {
+    const p = Store.getProgress(ch.id);
+    return `<div style="margin:10px 0">
+      <div style="display:flex;justify-content:space-between;font-size:.9rem;font-weight:600">
+        <span>Ch.${ch.n} · ${ch.t}</span><span class="muted">${p}%</span></div>
+      <div class="progress"><span style="width:${p}%"></span></div></div>`;
+  }).join(''));
+
+  document.getElementById('streakBox').textContent = Store.streak();
+  document.getElementById('globBox').textContent = Store.globalProgress() + '%';
+</script>
+</body>
+</html>
